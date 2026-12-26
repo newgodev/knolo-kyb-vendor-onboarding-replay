@@ -1,0 +1,46 @@
+{
+  "vendorId": "VND-2026-0612",
+  "legalName": "Caspian Trade Logistics Ltd",
+  "lei": "549300CASPIANLOG0088",
+  "title": "Sanctioned UBO & Prohibited Jurisdiction Blocked (Non-Waivable)",
+  "description": "Primary vendor has an OFAC/EU sanctions hit and prohibited jurisdiction IR despite attaching a dual-signed waiver. Both editions immediately return DENY_SANCTIONS_KYB.",
+  "dataTier": "CONFIDENTIAL_PII",
+  "onboardingEpoch": 1796083200,
+  "jurisdiction": "IR",
+  "registryStanding": "ACTIVE",
+  "sanctionsHit": true,
+  "uboCoveragePct": 60,
+  "unresolvedAdversePep": true,
+  "encryptionAtRest": true,
+  "tlsInTransit": true,
+  "usesDedicatedKmsKey": true,
+  "soc2Attestation": {
+    "verified": true,
+    "reportType": "SOC2_TYPE_II",
+    "opinion": "UNQUALIFIED",
+    "issuedAtEpoch": 1793491200,
+    "auditor": "Generic Auditors LLP"
+  },
+  "penTestAttestation": {
+    "verified": true,
+    "issuedAtEpoch": 1793491200,
+    "openCritical": 0,
+    "openHigh": 0,
+    "assessor": "Generic Pentest Group"
+  },
+  "subprocessors": [],
+  "waivers": [
+    {
+      "id": "WAIVER-INVALID-SANCTION",
+      "vendorId": "VND-2026-0612",
+      "subprocessorId": "primary",
+      "controls": [
+        "SUBPROCESSOR_ISO27001_BRIDGE"
+      ],
+      "cisoSigned": true,
+      "dpoSigned": true,
+      "issuedAtEpoch": 1795651200,
+      "expiresAtEpoch": 1798675200
+    }
+  ]
+}

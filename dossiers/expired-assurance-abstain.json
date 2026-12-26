@@ -1,0 +1,80 @@
+{
+  "vendorId": "VND-2026-0418-EXPIRED",
+  "legalName": "Helios Telemetry Cloud GmbH",
+  "lei": "549300HELIOSGMBH0042",
+  "title": "Valid 4/4 Receipt + Expired SOC 2 Type II Attestation (366d > 365d) -> ABSTAIN",
+  "description": "Identical to flagship-vendor.json except the SOC 2 Type II attestation is 366 days old (exceeding MAX_SOC2_ATTESTATION_AGE_DAYS=365 by 86,400s). Even with a cryptographically valid 4/4 Knolo receipt, the host refuses to approve or deny and exits 1 with ABSTAIN (EXPIRED_OR_UNVERIFIED_ATTESTATION).",
+  "dataTier": "CONFIDENTIAL_PII",
+  "onboardingEpoch": 1796083200,
+  "jurisdiction": "DE",
+  "registryStanding": "ACTIVE",
+  "sanctionsHit": false,
+  "uboCoveragePct": 100,
+  "unresolvedAdversePep": false,
+  "encryptionAtRest": true,
+  "tlsInTransit": true,
+  "usesDedicatedKmsKey": true,
+  "soc2Attestation": {
+    "verified": true,
+    "reportType": "SOC2_TYPE_II",
+    "opinion": "UNQUALIFIED",
+    "issuedAtEpoch": 1764460800,
+    "auditor": "Nordic Assurance LLP"
+  },
+  "penTestAttestation": {
+    "verified": true,
+    "issuedAtEpoch": 1785715200,
+    "openCritical": 0,
+    "openHigh": 0,
+    "assessor": "Vanguard RedTeam AG"
+  },
+  "subprocessors": [
+    {
+      "id": "sub-eu-vault",
+      "legalName": "Frankfurt KMS Vault AG",
+      "jurisdiction": "DE",
+      "depth": 1,
+      "dpaSigned": true,
+      "transferMechanism": "ADEQUACY",
+      "assuranceCert": "SOC2_TYPE_II",
+      "sanctionsHit": false,
+      "openCritical": 0,
+      "openHigh": 0,
+      "encryptionAtRest": true,
+      "tlsInTransit": true,
+      "usesDedicatedKmsKey": true,
+      "undeclaredFourthParty": false
+    },
+    {
+      "id": "sub-us-analytics",
+      "legalName": "Stratos Edge Telemetry Inc",
+      "jurisdiction": "US",
+      "depth": 1,
+      "dpaSigned": true,
+      "transferMechanism": "SCC_2021",
+      "assuranceCert": "ISO_27001",
+      "sanctionsHit": false,
+      "openCritical": 0,
+      "openHigh": 0,
+      "encryptionAtRest": true,
+      "tlsInTransit": true,
+      "usesDedicatedKmsKey": false,
+      "undeclaredFourthParty": false
+    }
+  ],
+  "waivers": [
+    {
+      "id": "WAIVER-TPRM-2026-19",
+      "vendorId": "VND-2026-0418-EXPIRED",
+      "subprocessorId": "sub-us-analytics",
+      "controls": [
+        "SUBPROCESSOR_ISO27001_BRIDGE",
+        "SUBPROCESSOR_SHARED_KMS_BRIDGE"
+      ],
+      "cisoSigned": true,
+      "dpoSigned": true,
+      "issuedAtEpoch": 1795219200,
+      "expiresAtEpoch": 1802995200
+    }
+  ]
+}

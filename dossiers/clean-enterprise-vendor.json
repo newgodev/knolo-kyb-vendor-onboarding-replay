@@ -1,0 +1,50 @@
+{
+  "vendorId": "VND-2026-0501",
+  "legalName": "NordVault Financial Data AB",
+  "lei": "549300NORDVAULTAB0019",
+  "title": "Clean Tier-1 Vendor Satisfying Zero-Waiver Controls",
+  "description": "Primary vendor and subprocessor satisfy every KYB, UBO, SOC 2 Type II, pen-test, DPA, transfer mechanism, and dedicated KMS requirement on RESTRICTED_REGULATED data with zero waivers. Both Edition A and Edition B return APPROVE.",
+  "dataTier": "RESTRICTED_REGULATED",
+  "onboardingEpoch": 1796083200,
+  "jurisdiction": "SE",
+  "registryStanding": "ACTIVE",
+  "sanctionsHit": false,
+  "uboCoveragePct": 100,
+  "unresolvedAdversePep": false,
+  "encryptionAtRest": true,
+  "tlsInTransit": true,
+  "usesDedicatedKmsKey": true,
+  "soc2Attestation": {
+    "verified": true,
+    "reportType": "SOC2_TYPE_II",
+    "opinion": "UNQUALIFIED",
+    "issuedAtEpoch": 1792195200,
+    "auditor": "Baltic Audit Partners"
+  },
+  "penTestAttestation": {
+    "verified": true,
+    "issuedAtEpoch": 1790899200,
+    "openCritical": 0,
+    "openHigh": 0,
+    "assessor": "Kestrel Security Labs"
+  },
+  "subprocessors": [
+    {
+      "id": "sub-se-hsm",
+      "legalName": "Stockholm Sovereign HSM AB",
+      "jurisdiction": "SE",
+      "depth": 1,
+      "dpaSigned": true,
+      "transferMechanism": "ADEQUACY",
+      "assuranceCert": "SOC2_TYPE_II",
+      "sanctionsHit": false,
+      "openCritical": 0,
+      "openHigh": 0,
+      "encryptionAtRest": true,
+      "tlsInTransit": true,
+      "usesDedicatedKmsKey": true,
+      "undeclaredFourthParty": false
+    }
+  ],
+  "waivers": []
+}

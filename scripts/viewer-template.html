@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>Knolo Enterprise KYB &amp; Vendor Security Onboarding Policy Replay -- Offline Forensic Viewer</title>
+<style>
+:root {
+  --bg: #070b13; --bg-elev: #0e1524; --bg-card: #121c2f; --bg-inset: #0a101d;
+  --border: #1e2c44; --border-hi: #2d4060; --text: #e6edf7; --text-dim: #94a6c2;
+  --cyan: #38bdf8; --cyan-soft: rgba(56, 189, 248, 0.14);
+  --emerald: #10b981; --emerald-soft: rgba(16, 185, 129, 0.15);
+  --amber: #f59e0b; --amber-soft: rgba(245, 158, 11, 0.15);
+  --rose: #f43f5e; --rose-soft: rgba(244, 63, 94, 0.15);
+  --violet: #a78bfa;
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+              radial-gradient(900px 500px at 85% -10%, rgba(167, 139, 250, 0.07), transparent 55%),
+              var(--bg);
+  color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px; }
+.hero { background: linear-gradient(180deg, rgba(18, 28, 47, 0.96), rgba(14, 21, 36, 0.96)); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin-bottom: 6px; }
+h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; }
+.hero-sub { margin: 8px 0 0; color: var(--text-dim); max-width: 920px; font-size: 13.5px; }
+.disclaimer { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid rgba(245, 158, 11, 0.35); background: var(--amber-soft); color: #fde68a; font-size: 13px; }
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; margin-bottom: 16px; }
+.scenario-btn { text-align: left; cursor: pointer; padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text); }
+.scenario-btn:hover { border-color: var(--cyan); }
+.scenario-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); box-shadow: 0 0 0 1px var(--cyan); }
+.scenario-btn.trap { border-color: rgba(244, 63, 94, 0.35); }
+.scenario-btn.trap.active { border-color: var(--rose); background: var(--rose-soft); box-shadow: 0 0 0 1px var(--rose); }
+.sc-kicker { font-family: var(--mono); font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.sc-title { font-weight: 600; font-size: 12.5px; margin-top: 3px; }
+.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.gate-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; }
+.gate-card.pass { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+.gate-card.fail { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.1); }
+.gate-card.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.09); }
+.gate-label { font-family: var(--mono); font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+.gate-status { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 3px; }
+.gate-detail { font-size: 12px; color: var(--text-dim); margin-top: 3px; word-break: break-word; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tab-btn { cursor: pointer; border: 1px solid var(--border-hi); background: var(--bg-card); color: var(--text-dim); padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13px; }
+.tab-btn.active { border-color: var(--cyan); color: #f8fafc; background: var(--cyan-soft); }
+.panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.panel.hidden { display: none; }
+.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+@media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+.card { background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.card h3 { margin: 0 0 10px; font-size: 14px; color: #f8fafc; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+.badge.ok { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+.badge.exc { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+.badge.deny { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+.badge.abstain { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+.controls-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 12px; }
+select { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-hi); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.ctrl-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; }
+pre { margin: 0; padding: 12px; border-radius: var(--radius-sm); background: #05080f; border: 1px solid var(--border); overflow: auto; max-height: 380px; font-family: var(--mono); font-size: 12px; line-height: 1.45; color: #cbd5e1; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-dim); font-family: var(--mono); font-size: 11px; text-transform: uppercase; }
+.kv { display: grid; grid-template-columns: 165px 1fr; gap: 6px 12px; font-size: 12.5px; }
+.kv-k { color: var(--text-dim); font-family: var(--mono); }
+.kv-v { font-family: var(--mono); word-break: break-all; }
+.svg-wrap { background: #05080f; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; overflow: auto; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat-box { background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.stat-num { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--cyan); }
+.stat-lbl { font-size: 12px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Knolo V5 Offline Forensic Workbench | Apache-2.0 | Zero External Requests</div>
+    <h1>Enterprise KYB &amp; Third-Party Vendor Subprocessor Onboarding Replay</h1>
+    <p class="hero-sub">
+      Can a Tier-1 enterprise SaaS vendor and its subprocessor chain be onboarded to process regulated customer PII without UBO sanctions exposure, cross-border residency violations, or an active CISO+DPO risk waiver?
+      This zero-dependency offline viewer live-mounts and cryptographically verifies embedded Knolo V5 images (Superblock, KSEG, COMMIT, OBJECT, EVENT) and redacted receipts directly in the browser, proving opposite dual-edition verdicts and fail-closed <code>ABSTAIN</code> on truncated retrieval or expired SOC 2 / pen-test attestations.
+    </p>
+    <div class="disclaimer">
+      <strong>Receipt-vs-Proof Boundary:</strong> A receipt is an integrity check; it does not mean a claim is proven.
+      Both partial retrieval (<code>limit: 2</code>) and expired/unverified SOC 2 Type II or penetration-test attestations (<code>&gt; 365d</code>) pass <code>knolo receipt verify</code> (<code>ok: true</code>) yet fail closed here with <code>ABSTAIN</code> (exit code <code>1</code>).
+    </div>
+  </header>
+
+  <section id="scenario-bar" class="scenario-grid" aria-label="Forensic Scenarios"></section>
+  <section id="gate-strip" class="gates" aria-label="Verification Pipeline"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="gate" role="tab">1. Onboarding Gate &amp; Subprocessor Chain</button>
+    <button class="tab-btn" data-tab="v5" role="tab">2. Binary V5 Inspector</button>
+    <button class="tab-btn" data-tab="receipt" role="tab">3. Receipt &amp; CLI Verify/Cite</button>
+    <button class="tab-btn" data-tab="oracle" role="tab">4. 62,208-State Formal Oracle</button>
+  </nav>
+
+  <section id="tab-gate" class="panel">
+    <div class="controls-row">
+      <label class="ctrl-chip">Vendor Dossier:
+        <select id="dossier-select"></select>
+      </label>
+      <label class="ctrl-chip">Subprocessor Cert:
+        <select id="sb-sub-cert">
+          <option value="fixture">Fixture Default</option>
+          <option value="SOC2_TYPE_II">SOC2_TYPE_II</option>
+          <option value="ISO_27001">ISO_27001</option>
+          <option value="NONE">NONE (Unwaivable)</option>
+        </select>
+      </label>
+      <label class="ctrl-chip"><input type="checkbox" id="sb-sanction"> Sanctions Hit</label>
+      <label class="ctrl-chip"><input type="checkbox" id="sb-expire-waiver"> Expire Waivers</label>
+      <label class="ctrl-chip"><input type="checkbox" id="sb-expire-soc2"> Expire SOC2 (366d)</label>
+      <button class="tab-btn" id="sb-reset" type="button">Reset Sandbox</button>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3>Vendor KYB &amp; Subprocessor Chain Topology (Pure Inline SVG)</h3>
+        <div id="chain-svg" class="svg-wrap"></div>
+      </div>
+      <div class="card">
+        <h3>Live Onboarding Verdict &amp; Solver-vs-Oracle Proof</h3>
+        <div id="verdict-box"></div>
+        <div id="findings-box" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-v5" class="panel hidden">
+    <div class="split">
+      <div class="card">
+        <h3>Live Binary V5 Superblock, KSEG &amp; Commit Verification</h3>
+        <div id="v5-meta"></div>
+        <h3 style="margin-top:14px;">KSEG Segments</h3>
+        <div id="v5-segments"></div>
+      </div>
+      <div class="card">
+        <h3>Mounted Normative Rule Chunks (Live from .v5 OBJECT Segment)</h3>
+        <div id="v5-chunks"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-receipt" class="panel hidden">
+    <div class="split">
+      <div class="card">
+        <h3>CLI <code>knolo receipt verify</code> Output</h3>
+        <pre id="cli-verify-pre"></pre>
+        <h3 style="margin-top:14px;">CLI <code>knolo receipt cite</code> Output</h3>
+        <pre id="cli-cite-pre"></pre>
+      </div>
+      <div class="card">
+        <h3>Redacted Receipt Bundle JSON (<code>--redact</code>)</h3>
+        <pre id="raw-receipt-pre"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-oracle" class="panel hidden">
+    <div id="oracle-summary" class="stat-grid"></div>
+    <div class="card">
+      <h3>Exhaustive Combinatorial Verification Suites (Production Solver vs Independent Formal Oracle)</h3>
+      <div id="oracle-table"></div>
+    </div>
+  </section>
+</div>
+
+<!--__KNOLO_PROOF_BUNDLE__-->
+
+<script id="knolo-engine">
+(function (root) {
+  'use strict';
+
+  var REQUIRED_RULE_IDS = ['kyb-sanctions-ubo', 'security-assurance', 'subprocessor-residency', 'waivers-and-verdicts'];
+  var REQUIRED_RULE_ID_SET = new Set(REQUIRED_RULE_IDS);
+  var DAY_SEC = 86400;
+
+  var V5_MAGIC = 'KNLOV5\0\0', V5_VERSION = 5, V5_HEADER_SIZE = 16, V5_SUPERBLOCK_SIZE = 128;
+  var V5_SUPERBLOCK_MAGIC = 'KNLOSB1\0', V5_SEGMENT_MAGIC = 'KSEG', V5_SEGMENT_HEADER_SIZE = 48;
+  var V5_DATA_START = V5_HEADER_SIZE + V5_SUPERBLOCK_SIZE * 2;
+  var V5_MAX_SEGMENT_SIZE = 512 * 1024 * 1024, V5_MAX_SEGMENTS = 1024, V5_MAX_CBOR_DEPTH = 32;
+
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256Bytes(bytes) {
+    var len = bytes.length, paddedLen = ((len + 9 + 63) >> 6) << 6, padded = new Uint8Array(paddedLen);
+    padded.set(bytes, 0); padded[len] = 0x80;
+    var bitHi = Math.floor(len / 0x20000000), bitLo = (len << 3) >>> 0;
+    padded[paddedLen - 8] = (bitHi >>> 24) & 0xff; padded[paddedLen - 7] = (bitHi >>> 16) & 0xff;
+    padded[paddedLen - 6] = (bitHi >>> 8) & 0xff; padded[paddedLen - 5] = bitHi & 0xff;
+    padded[paddedLen - 4] = (bitLo >>> 24) & 0xff; padded[paddedLen - 3] = (bitLo >>> 16) & 0xff;
+    padded[paddedLen - 2] = (bitLo >>> 8) & 0xff; padded[paddedLen - 1] = bitLo & 0xff;
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var w = new Uint32Array(64);
+    for (var offset = 0; offset < paddedLen; offset += 64) {
+      for (var i = 0; i < 16; i++) { var j = offset + i * 4; w[i] = ((padded[j] << 24) | (padded[j + 1] << 16) | (padded[j + 2] << 8) | padded[j + 3]) >>> 0; }
+      for (var t = 16; t < 64; t++) {
+        var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var r = 0; r < 64; r++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + SHA256_K[r] + w[r]) >>> 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    var hs = [h0, h1, h2, h3, h4, h5, h6, h7], hex = '';
+    for (var k = 0; k < 8; k++) { var s = hs[k].toString(16); while (s.length < 8) s = '0' + s; hex += s; }
+    return hex;
+  }
+
+  function utf8ToBytes(str) { return new TextEncoder().encode(str); }
+  function utf8FromBytes(bytes) { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  function sha256Utf8(str) { return sha256Bytes(utf8ToBytes(str)); }
+
+  var B64_LOOKUP = (function () {
+    var table = new Int16Array(128); table.fill(-1);
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    for (var i = 0; i < chars.length; i++) table[chars.charCodeAt(i)] = i;
+    return table;
+  })();
+  function base64ToBytes(b64) {
+    var clean = b64.replace(/[^A-Za-z0-9+/=]/g, ''), pad = clean.endsWith('==') ? 2 : clean.endsWith('=') ? 1 : 0;
+    var outLen = ((clean.length * 3) >> 2) - pad, out = new Uint8Array(outLen), p = 0;
+    for (var i = 0; i < clean.length; i += 4) {
+      var n = (B64_LOOKUP[clean.charCodeAt(i)] << 18) | (B64_LOOKUP[clean.charCodeAt(i + 1)] << 12) |
+              ((clean.charCodeAt(i + 2) === 61 ? 0 : B64_LOOKUP[clean.charCodeAt(i + 2)]) << 6) |
+              (clean.charCodeAt(i + 3) === 61 ? 0 : B64_LOOKUP[clean.charCodeAt(i + 3)]);
+      if (p < outLen) out[p++] = (n >>> 16) & 0xff;
+      if (p < outLen) out[p++] = (n >>> 8) & 0xff;
+      if (p < outLen) out[p++] = n & 0xff;
+    }
+    return out;
+  }
+
+  function bytesToAscii(b, s, e) { var o = ''; for (var i = s; i < e; i++) o += String.fromCharCode(b[i]); return o; }
+  function bytesToHex(b, s, e) { var o = ''; for (var i = s; i < e; i++) o += (b[i] < 16 ? '0' : '') + b[i].toString(16); return o; }
+  function hexToBytes(h) { var o = new Uint8Array(h.length >> 1); for (var i = 0; i < o.length; i++) o[i] = Number.parseInt(h.slice(i * 2, i * 2 + 2), 16); return o; }
+  function readU16LE(b, o) { return b[o] + b[o + 1] * 256; }
+  function readU64LE(b, o) {
+    var lo = b[o] + b[o + 1] * 256 + b[o + 2] * 65536 + b[o + 3] * 16777216;
+    var hi = b[o + 4] + b[o + 5] * 256 + b[o + 6] * 65536 + b[o + 7] * 16777216;
+    return hi > 0x1fffff ? -1 : hi * 4294967296 + lo;
+  }
+  function digestDomain(domain, payload) {
+    var pfx = utf8ToBytes('knolo:' + domain + ':v1\0'), c = new Uint8Array(pfx.length + payload.length);
+    c.set(pfx, 0); c.set(payload, pfx.length); return 'sha256-' + sha256Bytes(c);
+  }
+  function compareUtf8(a, b) {
+    var aa = utf8ToBytes(a), bb = utf8ToBytes(b), m = Math.min(aa.length, bb.length);
+    for (var i = 0; i < m; i++) if (aa[i] !== bb[i]) return aa[i] - bb[i];
+    return aa.length - bb.length;
+  }
+  function bytesEqual(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+  function encodeCborLength(major, n, out) {
+    if (n < 24) out.push((major << 5) | n);
+    else if (n <= 0xff) out.push((major << 5) | 24, n);
+    else if (n <= 0xffff) out.push((major << 5) | 25, (n >>> 8) & 0xff, n & 0xff);
+    else if (n <= 0xffffffff) out.push((major << 5) | 26, (n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff);
+    else { var hi = Math.floor(n / 4294967296), lo = n >>> 0; out.push((major << 5) | 27, (hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff, (lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff); }
+  }
+  function encodeCborValue(v, out, depth) {
+    if (depth > V5_MAX_CBOR_DEPTH) throw new Error('CBOR depth');
+    if (v === null) { out.push(0xf6); return; }
+    if (typeof v === 'boolean') { out.push(v ? 0xf5 : 0xf4); return; }
+    if (typeof v === 'string') { var sb = utf8ToBytes(v); encodeCborLength(3, sb.length, out); for (var i = 0; i < sb.length; i++) out.push(sb[i]); return; }
+    if (v instanceof Uint8Array) { encodeCborLength(2, v.length, out); for (var j = 0; j < v.length; j++) out.push(v[j]); return; }
+    if (typeof v === 'number') { if (v >= 0) encodeCborLength(0, v, out); else encodeCborLength(1, -1 - v, out); return; }
+    if (Array.isArray(v)) { encodeCborLength(4, v.length, out); for (var a = 0; a < v.length; a++) encodeCborValue(v[a], out, depth + 1); return; }
+    var ks = Object.keys(v).sort(compareUtf8); encodeCborLength(5, ks.length, out);
+    for (var k = 0; k < ks.length; k++) { encodeCborValue(ks[k], out, depth + 1); encodeCborValue(v[ks[k]], out, depth + 1); }
+  }
+  function canonicalCbor(v) { var o = []; encodeCborValue(v, o, 1); return new Uint8Array(o); }
+  function decodeCanonicalCbor(bytes) {
+    var pos = 0;
+    function rb() { if (pos >= bytes.length) throw new Error('Truncated'); return bytes[pos++]; }
+    function rl(ai) {
+      if (ai < 24) return ai; if (ai === 24) return rb(); if (ai === 25) return rb() * 256 + rb();
+      if (ai === 26) return rb() * 16777216 + rb() * 65536 + rb() * 256 + rb();
+      if (ai === 27) { var hi = rb() * 16777216 + rb() * 65536 + rb() * 256 + rb(), lo = rb() * 16777216 + rb() * 65536 + rb() * 256 + rb(); if (hi > 0x1fffff) throw new Error('Overflow'); return hi * 4294967296 + lo; }
+      throw new Error('Indefinite CBOR');
+    }
+    function rbs(l) { if (l > bytes.length - pos) throw new Error('Truncated'); var s = bytes.slice(pos, pos + l); pos += l; return s; }
+    function rv(d) {
+      var init = rb(), maj = init >> 5, ai = init & 31;
+      if ((maj === 4 || maj === 5) && d > V5_MAX_CBOR_DEPTH) throw new Error('Depth');
+      if (maj === 0) return rl(ai);
+      if (maj === 1) return -1 - rl(ai);
+      if (maj === 2) return rbs(rl(ai));
+      if (maj === 3) return utf8FromBytes(rbs(rl(ai)));
+      if (maj === 4) { var al = rl(ai), arr = new Array(al); for (var i = 0; i < al; i++) arr[i] = rv(d + 1); return arr; }
+      if (maj === 5) { var ml = rl(ai), map = Object.create(null); for (var j = 0; j < ml; j++) { var k = rv(d + 1); map[k] = rv(d + 1); } return map; }
+      if (maj === 7 && ai === 20) return false;
+      if (maj === 7 && ai === 21) return true;
+      if (maj === 7 && ai === 22) return null;
+      throw new Error('Bad CBOR');
+    }
+    var dec = rv(1);
+    if (pos !== bytes.length || !bytesEqual(canonicalCbor(dec), bytes)) throw new Error('Non-canonical CBOR');
+    return dec;
+  }
+
+  function v5Fail(msg) { return { ok: false, error: msg, stateRoot: null, commitDigest: null, commit: null, segments: [], objects: null, objectCount: 0, eventCount: 0 }; }
+
+  function verifyKnowledgeImageV5Binary(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length < V5_DATA_START) return v5Fail('Truncated V5 header.');
+    if (bytesToAscii(bytes, 0, 8) !== V5_MAGIC) return v5Fail('Invalid V5 magic.');
+    if (readU16LE(bytes, 8) !== V5_VERSION || readU16LE(bytes, 12) !== V5_SUPERBLOCK_SIZE) return v5Fail('Unsupported V5 header.');
+    var candidates = [], slots = ['A', 'B'];
+    for (var s = 0; s < 2; s++) {
+      var off = V5_HEADER_SIZE + s * V5_SUPERBLOCK_SIZE;
+      if (bytesToAscii(bytes, off, off + 8) !== V5_SUPERBLOCK_MAGIC) continue;
+      var gen = readU64LE(bytes, off + 8), cOff = readU64LE(bytes, off + 16), cLen = readU64LE(bytes, off + 24);
+      if (gen < 0 || cOff < V5_DATA_START || cLen < V5_SEGMENT_HEADER_SIZE || cOff + cLen > bytes.length) continue;
+      if ('sha256-' + bytesToHex(bytes, off + 96, off + 128) !== digestDomain('superblock', bytes.subarray(off, off + 96))) continue;
+      candidates.push({ slot: slots[s], generation: gen, commitOffset: cOff, commitLength: cLen, commitDigest: 'sha256-' + bytesToHex(bytes, off + 32, off + 64), stateRoot: 'sha256-' + bytesToHex(bytes, off + 64, off + 96) });
+    }
+    if (candidates.length === 0) return v5Fail('No valid V5 superblock.');
+
+    var segments = [], offset = V5_DATA_START;
+    while (offset < bytes.length) {
+      if (segments.length >= V5_MAX_SEGMENTS || bytes.length - offset < V5_SEGMENT_HEADER_SIZE) return v5Fail('Bad KSEG bounds.');
+      if (bytesToAscii(bytes, offset, offset + 4) !== V5_SEGMENT_MAGIC) return v5Fail('Invalid KSEG magic.');
+      var kind = bytes[offset + 4], pLen = readU64LE(bytes, offset + 8), sLen = V5_SEGMENT_HEADER_SIZE + pLen;
+      if (pLen < 0 || pLen > V5_MAX_SEGMENT_SIZE || offset + sLen > bytes.length) return v5Fail('Invalid KSEG length.');
+      var payload = bytes.subarray(offset + V5_SEGMENT_HEADER_SIZE, offset + sLen);
+      var stored = 'sha256-' + bytesToHex(bytes, offset + 16, offset + 48);
+      if (stored !== digestDomain('segment', payload)) return v5Fail('KSEG segment digest mismatch at offset ' + offset + '.');
+      segments.push({ kind: kind, kindName: kind === 1 ? 'OBJECT' : kind === 2 ? 'EVENT' : kind === 3 ? 'COMMIT' : 'OPT_' + kind, offset: offset, length: sLen, digest: stored });
+      offset += sLen;
+    }
+    var objSeg = segments.find(function (x) { return x.kind === 1; });
+    var evtSeg = segments.find(function (x) { return x.kind === 2; });
+    var cmtSeg = segments.find(function (x) { return x.kind === 3; });
+    if (!objSeg || !evtSeg || !cmtSeg) return v5Fail('Missing required KSEG segment.');
+
+    var cPayload = bytes.subarray(cmtSeg.offset + V5_SEGMENT_HEADER_SIZE, cmtSeg.offset + cmtSeg.length);
+    var oPayload = bytes.subarray(objSeg.offset + V5_SEGMENT_HEADER_SIZE, objSeg.offset + objSeg.length);
+    var ePayload = bytes.subarray(evtSeg.offset + V5_SEGMENT_HEADER_SIZE, evtSeg.offset + evtSeg.length);
+    var commit;
+    try { commit = decodeCanonicalCbor(cPayload); } catch (err) { return v5Fail('COMMIT CBOR error: ' + err); }
+    var liveCmt = digestDomain('commit', cPayload);
+    var liveRoot = digestDomain('state', hexToBytes(liveCmt.slice(7)));
+    candidates.sort(function (a, b) { return b.generation - a.generation; });
+    var active = candidates.find(function (c) { return c.commitOffset === cmtSeg.offset && c.commitLength === cmtSeg.length && c.commitDigest === liveCmt && c.stateRoot === liveRoot; });
+    if (!active) return v5Fail('Superblock/COMMIT mismatch.');
+    if (commit.objectSegmentDigest !== objSeg.digest || commit.eventSegmentDigest !== evtSeg.digest) return v5Fail('Segment digest mismatch.');
+
+    var liveObjects = Object.create(null), oIds = [];
+    try {
+      var rawO = decodeCanonicalCbor(oPayload);
+      for (var i = 0; i < rawO.length; i++) {
+        var o = rawO[i];
+        if (digestDomain('object', canonicalCbor({ kind: o.kind, bytes: o.bytes, meta: o.meta })) !== o.id) throw new Error('Object digest mismatch');
+        oIds.push(o.id);
+        liveObjects[o.id] = { kind: o.kind, byteLength: o.bytes.length, content: utf8FromBytes(o.bytes) };
+      }
+      if (digestDomain('object-root', canonicalCbor(oIds)) !== commit.objectRoot) return v5Fail('objectRoot mismatch.');
+    } catch (err) { return v5Fail('OBJECT CBOR error: ' + err); }
+
+    var eIds = [];
+    try {
+      var rawE = decodeCanonicalCbor(ePayload);
+      for (var j = 0; j < rawE.length; j++) {
+        var e = rawE[j];
+        var norm = { version: e.version, transactionId: e.transactionId, parents: e.parents, actor: e.actor, actorCounter: e.actorCounter, kind: e.kind, target: e.target, payload: e.payload, provenance: e.provenance };
+        if (digestDomain('event', canonicalCbor(norm)) !== e.id) throw new Error('Event digest mismatch');
+        eIds.push(e.id);
+      }
+      if (digestDomain('event-root', canonicalCbor(eIds)) !== commit.eventRoot) return v5Fail('eventRoot mismatch.');
+    } catch (err) { return v5Fail('EVENT CBOR error: ' + err); }
+
+    return { ok: true, error: null, activeSuperblock: active.slot, generation: active.generation, commitDigest: liveCmt, stateRoot: liveRoot, commit: commit, segments: segments, objects: liveObjects, objectCount: oIds.length, eventCount: eIds.length };
+  }
+
+  function parseRuleChunk(txt) {
+    var fields = Object.create(null), lines = txt.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) { var m = /^([A-Z][A-Z0-9_]+):\s*(.+?)\s*$/.exec(lines[i]); if (m) fields[m[1]] = m[2]; }
+    return { ruleId: fields.RULE_ID, editionId: fields.EDITION_ID, fields: fields };
+  }
+  function parseList(raw, allowNone) { if (allowNone && raw === 'NONE') return []; return raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function normCode(s) { return String(s).trim().toUpperCase(); }
+
+  function validateReceiptAndExtractRules(bundleObj, objectsMap, liveSha, liveRoot, expectedPin, canonicalQuery) {
+    if (!bundleObj || !bundleObj.pack || bundleObj.pack.byteSha256 !== liveSha || bundleObj.pack.stateRoot !== liveRoot) {
+      return { ok: false, verdict: 'ABSTAIN', reason: 'RECEIPT_PACK_MISMATCH', detail: 'Bundle pin disagrees with .v5 bytes' };
+    }
+    if (expectedPin && (liveSha !== expectedPin.sha256 || liveRoot !== expectedPin.stateRoot)) {
+      return { ok: false, verdict: 'ABSTAIN', reason: 'PIN_EDITION_MISMATCH', detail: 'Expected pin ' + expectedPin.edition + ', got ' + liveSha.slice(0, 12) + '...' };
+    }
+    var r = bundleObj.receipt;
+    if (!r || r.query !== canonicalQuery) {
+      return { ok: false, verdict: 'ABSTAIN', reason: 'QUERY_MISMATCH', detail: 'Expected "' + canonicalQuery + '", got "' + String(r && r.query) + '"' };
+    }
+    var parsedById = Object.create(null), inspected = [], editionId = null;
+    for (var i = 0; i < r.returned.length; i++) {
+      var sp = r.returned[i], obj = objectsMap[sp.objectId];
+      if (!obj) return { ok: false, verdict: 'ABSTAIN', reason: 'UNKNOWN_RETURNED_OBJECT', detail: 'Missing ' + sp.objectId };
+      var len = utf8ToBytes(obj.content).length;
+      if (sp.start !== 0 || sp.end !== len) return { ok: false, verdict: 'ABSTAIN', reason: 'TRUNCATED_OBJECT_SPAN', detail: 'Truncated span' };
+      var p = parseRuleChunk(obj.content);
+      if (!REQUIRED_RULE_ID_SET.has(p.ruleId)) return { ok: false, verdict: 'ABSTAIN', reason: 'UNSUPPORTED_RULE_ID', detail: p.ruleId };
+      editionId = p.editionId;
+      parsedById[p.ruleId] = p;
+      inspected.push({ objectId: sp.objectId, byteLength: len, content: obj.content, parsed: p });
+    }
+    var retIds = Object.keys(parsedById).sort();
+    var missing = REQUIRED_RULE_IDS.filter(function (id) { return !parsedById[id]; });
+    if (missing.length > 0) {
+      return { ok: false, verdict: 'ABSTAIN', reason: 'MISSING_REQUIRED_RULE', detail: 'Retrieved ' + retIds.length + '/4; omitted: ' + missing.join(', '), retrievedRuleIds: retIds, missingRules: missing, inspectedChunks: inspected };
+    }
+    var k = parsedById['kyb-sanctions-ubo'].fields, s = parsedById['security-assurance'].fields, u = parsedById['subprocessor-residency'].fields, w = parsedById['waivers-and-verdicts'].fields;
+    return {
+      ok: true, editionId: editionId, retrievedRuleIds: retIds, missingRules: [], inspectedChunks: inspected,
+      rules: {
+        editionId: editionId,
+        forbidSanctionedEntity: k.FORBID_SANCTIONED_ENTITY === 'true',
+        forbidProhibitedJurisdictions: k.FORBID_PROHIBITED_JURISDICTIONS === 'true',
+        prohibitedJurisdictions: parseList(k.PROHIBITED_JURISDICTIONS, false),
+        requireActiveRegistryStanding: k.REQUIRE_ACTIVE_REGISTRY_STANDING === 'true',
+        requireUboDisclosure: k.REQUIRE_UBO_DISCLOSURE === 'true',
+        minUboCoveragePct: Number(k.MIN_UBO_COVERAGE_PCT),
+        uboThresholdPct: Number(k.UBO_THRESHOLD_PCT),
+        forbidUnresolvedAdversePep: k.FORBID_UNRESOLVED_ADVERSE_PEP === 'true',
+        requireSoc2Type2Primary: s.REQUIRE_SOC2_TYPE2_PRIMARY === 'true',
+        requireUnqualifiedSoc2Opinion: s.REQUIRE_UNQUALIFIED_SOC2_OPINION === 'true',
+        maxOpenCriticalVulns: Number(s.MAX_OPEN_CRITICAL_VULNS),
+        maxOpenHighVulns: Number(s.MAX_OPEN_HIGH_VULNS),
+        requireEncryptionAtRest: s.REQUIRE_ENCRYPTION_AT_REST === 'true',
+        requireTlsInTransit: s.REQUIRE_TLS_IN_TRANSIT === 'true',
+        requireDedicatedKmsForRestricted: s.REQUIRE_DEDICATED_KMS_FOR_RESTRICTED === 'true',
+        maxSoc2AttestationAgeDays: Number(s.MAX_SOC2_ATTESTATION_AGE_DAYS),
+        maxPenTestAttestationAgeDays: Number(s.MAX_PENTEST_ATTESTATION_AGE_DAYS),
+        evaluateSubprocessors: u.EVALUATE_SUBPROCESSORS === 'true',
+        maxSubprocessorDepth: Number(u.MAX_SUBPROCESSOR_DEPTH),
+        requireSubprocessorDpa: u.REQUIRE_SUBPROCESSOR_DPA === 'true',
+        requireSubprocessorSoc2ForPii: u.REQUIRE_SUBPROCESSOR_SOC2_FOR_PII === 'true',
+        allowedTransferMechanisms: parseList(u.ALLOWED_TRANSFER_MECHANISMS, false),
+        requireSubprocessorDedicatedKms: u.REQUIRE_SUBPROCESSOR_DEDICATED_KMS === 'true',
+        forbidUndeclaredFourthParties: u.FORBID_UNDECLARED_FOURTH_PARTIES === 'true',
+        allowRiskWaivers: w.ALLOW_RISK_WAIVERS === 'true',
+        waivableControls: parseList(w.WAIVABLE_CONTROLS, true),
+        requireUnexpiredWaiver: w.REQUIRE_UNEXPIRED_WAIVER === 'true',
+        requireCisoAndDpoDualSignoff: w.REQUIRE_CISO_AND_DPO_DUAL_SIGNOFF === 'true',
+        maxWaiverDurationDays: Number(w.MAX_WAIVER_DURATION_DAYS),
+      },
+    };
+  }
+
+  function checkAtt(att, label, epoch, maxDays) {
+    if (!att || att.verified !== true) return label + ' attestation is unverified';
+    if (!Number.isSafeInteger(att.issuedAtEpoch) || att.issuedAtEpoch < 0) return label + ' invalid issuedAtEpoch';
+    var age = epoch - att.issuedAtEpoch;
+    if (age < 0) return label + ' issuedAtEpoch is in the future';
+    if (age > maxDays * DAY_SEC) return label + ' attestation expired (' + age + 's > ' + (maxDays * DAY_SEC) + 's)';
+    return null;
+  }
+
+  function evaluateVendorDossier(dossier, rules) {
+    var sErr = checkAtt(dossier.soc2Attestation, 'SOC 2 Type II', dossier.onboardingEpoch, rules.maxSoc2AttestationAgeDays);
+    var pErr = sErr ? null : checkAtt(dossier.penTestAttestation, 'Penetration test', dossier.onboardingEpoch, rules.maxPenTestAttestationAgeDays);
+    if (sErr || pErr) {
+      return {
+        verdict: 'ABSTAIN', reason: 'EXPIRED_OR_UNVERIFIED_ATTESTATION', detail: sErr || pErr,
+        approved: false, appliedWaiverIds: [],
+        findings: { sanctionsKyb: [], dataResidency: [], securityAssurance: [], subprocessorChain: [], kmsEncryption: [], waived: [] },
+      };
+    }
+    var sanctionsKyb = [], dataResidency = [], securityAssurance = [], subprocessorChain = [], kmsEncryption = [], waived = [], applied = new Set();
+    var prohibited = new Set(rules.prohibitedJurisdictions.map(normCode));
+    var okTransfers = new Set(rules.allowedTransferMechanisms.map(normCode));
+    var sortedW = dossier.waivers.slice().sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    var maxWvrSec = rules.maxWaiverDurationDays * DAY_SEC;
+
+    function findWaiver(subId, ctrl) {
+      if (!rules.allowRiskWaivers || rules.waivableControls.indexOf(ctrl) === -1) return null;
+      for (var i = 0; i < sortedW.length; i++) {
+        var w = sortedW[i];
+        var sigOk = w.cisoSigned && (!rules.requireCisoAndDpoDualSignoff || w.dpoSigned);
+        var spanOk = w.expiresAtEpoch >= w.issuedAtEpoch && (w.expiresAtEpoch - w.issuedAtEpoch) <= maxWvrSec;
+        var timeOk = !rules.requireUnexpiredWaiver || (w.issuedAtEpoch <= dossier.onboardingEpoch && w.expiresAtEpoch >= dossier.onboardingEpoch);
+        if (sigOk && spanOk && timeOk && w.vendorId === dossier.vendorId && w.subprocessorId === subId && w.controls.indexOf(ctrl) !== -1) return w;
+      }
+      return null;
+    }
+
+    if (rules.forbidSanctionedEntity && dossier.sanctionsHit) sanctionsKyb.push({ detail: 'Primary vendor matched sanctions screening' });
+    if (rules.forbidProhibitedJurisdictions && prohibited.has(normCode(dossier.jurisdiction))) sanctionsKyb.push({ detail: 'Primary jurisdiction ' + dossier.jurisdiction + ' prohibited' });
+    if (rules.requireActiveRegistryStanding && dossier.registryStanding !== 'ACTIVE') sanctionsKyb.push({ detail: 'Registry standing ' + dossier.registryStanding + ' not ACTIVE' });
+    if (rules.requireUboDisclosure && dossier.uboCoveragePct < rules.minUboCoveragePct) sanctionsKyb.push({ detail: 'UBO coverage ' + dossier.uboCoveragePct + '% < ' + rules.minUboCoveragePct + '%' });
+    if (rules.forbidUnresolvedAdversePep && dossier.unresolvedAdversePep) sanctionsKyb.push({ detail: 'Unresolved adverse PEP match' });
+
+    if (rules.requireSoc2Type2Primary && dossier.soc2Attestation.reportType !== 'SOC2_TYPE_II') securityAssurance.push({ detail: 'Primary missing SOC 2 Type II' });
+    if (rules.requireUnqualifiedSoc2Opinion && dossier.soc2Attestation.opinion !== 'UNQUALIFIED') securityAssurance.push({ detail: 'SOC 2 opinion ' + dossier.soc2Attestation.opinion + ' not UNQUALIFIED' });
+    if (dossier.penTestAttestation.openCritical > rules.maxOpenCriticalVulns) securityAssurance.push({ detail: 'Primary pen-test open Critical CVEs: ' + dossier.penTestAttestation.openCritical });
+    if (dossier.penTestAttestation.openHigh > rules.maxOpenHighVulns) securityAssurance.push({ detail: 'Primary pen-test open High CVEs: ' + dossier.penTestAttestation.openHigh });
+
+    if (rules.requireEncryptionAtRest && !dossier.encryptionAtRest) kmsEncryption.push({ detail: 'Primary lacks encryption at rest' });
+    if (rules.requireTlsInTransit && !dossier.tlsInTransit) kmsEncryption.push({ detail: 'Primary lacks TLS in transit' });
+    if (rules.requireDedicatedKmsForRestricted && dossier.dataTier === 'RESTRICTED_REGULATED' && !dossier.usesDedicatedKmsKey) kmsEncryption.push({ detail: 'Primary shared KMS forbidden for RESTRICTED_REGULATED' });
+
+    var piiOrReg = dossier.dataTier === 'CONFIDENTIAL_PII' || dossier.dataTier === 'RESTRICTED_REGULATED';
+    if (rules.evaluateSubprocessors) {
+      var subs = dossier.subprocessors.slice().sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+      for (var si = 0; si < subs.length; si++) {
+        var sp = subs[si];
+        if (rules.forbidSanctionedEntity && sp.sanctionsHit) sanctionsKyb.push({ detail: 'Subprocessor ' + sp.id + ' matched sanctions' });
+        if (rules.forbidProhibitedJurisdictions && prohibited.has(normCode(sp.jurisdiction))) sanctionsKyb.push({ detail: 'Subprocessor ' + sp.id + ' prohibited jurisdiction ' + sp.jurisdiction });
+        if (rules.requireSubprocessorDpa && !sp.dpaSigned) dataResidency.push({ detail: 'Subprocessor ' + sp.id + ' missing signed DPA' });
+        if (!okTransfers.has(normCode(sp.transferMechanism))) dataResidency.push({ detail: 'Subprocessor ' + sp.id + ' unapproved transfer ' + sp.transferMechanism });
+        if (sp.openCritical > rules.maxOpenCriticalVulns) securityAssurance.push({ detail: 'Subprocessor ' + sp.id + ' open Critical CVEs: ' + sp.openCritical });
+        if (sp.openHigh > rules.maxOpenHighVulns) securityAssurance.push({ detail: 'Subprocessor ' + sp.id + ' open High CVEs: ' + sp.openHigh });
+        if (sp.depth > rules.maxSubprocessorDepth) subprocessorChain.push({ detail: 'Subprocessor ' + sp.id + ' depth ' + sp.depth + ' > ' + rules.maxSubprocessorDepth });
+        if (rules.forbidUndeclaredFourthParties && sp.undeclaredFourthParty) subprocessorChain.push({ detail: 'Subprocessor ' + sp.id + ' undeclared fourth party' });
+        if (rules.requireSubprocessorSoc2ForPii && piiOrReg && sp.assuranceCert !== 'SOC2_TYPE_II') {
+          var hitIso = (sp.assuranceCert === 'ISO_27001' && dossier.dataTier === 'CONFIDENTIAL_PII') ? findWaiver(sp.id, 'SUBPROCESSOR_ISO27001_BRIDGE') : null;
+          if (hitIso) { applied.add(hitIso.id); waived.push({ detail: sp.id + ' ISO_27001 bridge waived by ' + hitIso.id }); }
+          else subprocessorChain.push({ detail: 'Subprocessor ' + sp.id + ' holds ' + sp.assuranceCert + ' (SOC2_TYPE_II required)' });
+        }
+        if (rules.requireEncryptionAtRest && !sp.encryptionAtRest) kmsEncryption.push({ detail: 'Subprocessor ' + sp.id + ' lacks encryption at rest' });
+        if (rules.requireTlsInTransit && !sp.tlsInTransit) kmsEncryption.push({ detail: 'Subprocessor ' + sp.id + ' lacks TLS in transit' });
+        if (rules.requireSubprocessorDedicatedKms && !sp.usesDedicatedKmsKey) {
+          var hitKms = dossier.dataTier !== 'RESTRICTED_REGULATED' ? findWaiver(sp.id, 'SUBPROCESSOR_SHARED_KMS_BRIDGE') : null;
+          if (hitKms) { applied.add(hitKms.id); waived.push({ detail: sp.id + ' shared KMS waived by ' + hitKms.id }); }
+          else kmsEncryption.push({ detail: 'Subprocessor ' + sp.id + ' lacks dedicated KMS key' });
+        }
+      }
+    }
+
+    var appArr = Array.from(applied).sort();
+    var verdict = sanctionsKyb.length ? 'DENY_SANCTIONS_KYB' : dataResidency.length ? 'DENY_DATA_RESIDENCY' : securityAssurance.length ? 'DENY_SECURITY_ASSURANCE' : subprocessorChain.length ? 'DENY_SUBPROCESSOR_CHAIN' : kmsEncryption.length ? 'DENY_KMS_ENCRYPTION' : appArr.length ? 'APPROVE_WITH_WAIVER' : 'APPROVE';
+    return {
+      verdict: verdict, reason: null, approved: verdict === 'APPROVE' || verdict === 'APPROVE_WITH_WAIVER',
+      appliedWaiverIds: appArr,
+      findings: { sanctionsKyb: sanctionsKyb, dataResidency: dataResidency, securityAssurance: securityAssurance, subprocessorChain: subprocessorChain, kmsEncryption: kmsEncryption, waived: waived },
+    };
+  }
+
+  function evaluateForensicScenario(bundle, opts) {
+    var rec = bundle.receipts[opts.receiptName], pk = bundle.packs[opts.suppliedPackKey], expRaw = bundle.pins.editions[opts.expectedEditionKey];
+    var expectedPin = { edition: opts.expectedEditionKey, sha256: expRaw.sha256, stateRoot: expRaw.stateRoot };
+    var bundleObj = JSON.parse(rec.raw), rawText = rec.raw, bytes = base64ToBytes(pk.base64);
+    if (opts.tamperMode === 'receipt-root') {
+      var o = bundleObj.receipt.queryResult.resultRoot;
+      bundleObj.receipt.queryResult.resultRoot = o.slice(0, -1) + (o.endsWith('0') ? '1' : '0');
+      rawText = JSON.stringify(bundleObj, null, 2) + '\n';
+    } else if (opts.tamperMode === 'pack-byte') {
+      bytes[Math.floor(bytes.length / 2)] ^= 0x01;
+    }
+    var liveSha = sha256Bytes(bytes), liveBundleSha = 'sha256-' + sha256Utf8(rawText), v5Live = verifyKnowledgeImageV5Binary(bytes);
+    var verified = opts.tamperMode === 'none' && v5Live.ok && liveSha === pk.sha256 && v5Live.stateRoot === pk.stateRoot &&
+                   bundleObj.pack.byteSha256 === liveSha && liveBundleSha === rec.bundleSha256 && rec.verify.ok === true;
+    if (!verified) {
+      return {
+        receiptVerified: false, pinMatchesExpected: false, queryOk: false, v5Live: v5Live, livePackSha256: liveSha,
+        packRec: pk, receiptRec: rec, inspectedChunks: [], retrievedRuleIds: [], missingRuleIds: [],
+        hostExitCode: 1, hostReason: 'RECEIPT_VERIFY_FAILED', hostDetail: v5Live.ok ? 'Receipt digest/root tamper detected' : v5Live.error,
+        extractedRules: null, rawReceiptText: rawText,
+      };
+    }
+    var ext = validateReceiptAndExtractRules(bundleObj, v5Live.objects, liveSha, v5Live.stateRoot, expectedPin, bundle.meta.canonicalQuery);
+    var chunks = ext.inspectedChunks || Object.keys(v5Live.objects).map(function (id) {
+      var ob = v5Live.objects[id]; return { objectId: id, byteLength: ob.byteLength, content: ob.content, parsed: parseRuleChunk(ob.content) };
+    });
+    return {
+      receiptVerified: true, pinMatchesExpected: liveSha === expectedPin.sha256 && v5Live.stateRoot === expectedPin.stateRoot,
+      queryOk: bundleObj.receipt.query === bundle.meta.canonicalQuery, v5Live: v5Live, livePackSha256: liveSha,
+      packRec: pk, receiptRec: rec, inspectedChunks: chunks,
+      retrievedRuleIds: ext.retrievedRuleIds || rec.retrievedRuleIds || [], missingRuleIds: ext.missingRules || rec.missingRuleIds || [],
+      hostExitCode: ext.ok ? 0 : 1, hostReason: ext.ok ? null : ext.reason, hostDetail: ext.ok ? null : ext.detail,
+      extractedRules: ext.ok ? ext.rules : null, rawReceiptText: rawText,
+    };
+  }
+
+  root.__KNOLO_ENGINE__ = {
+    sha256Bytes: sha256Bytes, base64ToBytes: base64ToBytes,
+    verifyKnowledgeImageV5Binary: verifyKnowledgeImageV5Binary,
+    evaluateVendorDossier: evaluateVendorDossier,
+    evaluateForensicScenario: evaluateForensicScenario,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+
+<script id="knolo-ui">
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  var E = globalThis.__KNOLO_ENGINE__;
+  var BUNDLE = JSON.parse(document.getElementById('knolo-proof-bundle').textContent);
+
+  var SCENARIOS = [
+    { id: 'ed-a', kicker: 'Edition A | Zero-Waiver', title: 'Strict KYB 2026 (4/4)', expectedEditionKey: 'edition-a', receiptName: 'edition-a', suppliedPackKey: 'edition-a', tamperMode: 'none', dossierOverride: null, trap: false },
+    { id: 'ed-b', kicker: 'Edition B | CISO+DPO Bridge', title: 'Tiered Waiver 2026 (4/4)', expectedEditionKey: 'edition-b', receiptName: 'edition-b', suppliedPackKey: 'edition-b', tamperMode: 'none', dossierOverride: null, trap: false },
+    { id: 'partial', kicker: 'Valid Receipt | limit: 2', title: 'Partial Rules ABSTAIN', expectedEditionKey: 'edition-b', receiptName: 'edition-b-partial', suppliedPackKey: 'edition-b', tamperMode: 'none', dossierOverride: null, trap: true },
+    { id: 'expired', kicker: 'Valid 4/4 Receipt | 366d', title: 'Expired SOC2 ABSTAIN', expectedEditionKey: 'edition-b', receiptName: 'edition-b', suppliedPackKey: 'edition-b', tamperMode: 'none', dossierOverride: 2, trap: true },
+    { id: 'swap', kicker: 'Cross-Edition Swap', title: 'Ed A Receipt vs Ed B Pin', expectedEditionKey: 'edition-b', receiptName: 'edition-a', suppliedPackKey: 'edition-a', tamperMode: 'none', dossierOverride: null, trap: true },
+    { id: 'cross-q', kicker: 'Cross-Question Replay', title: 'KYB-Only Receipt Trap', expectedEditionKey: 'edition-a', receiptName: 'edition-a-kyb-only', suppliedPackKey: 'edition-a', tamperMode: 'none', dossierOverride: null, trap: true },
+    { id: 'pack-tamper', kicker: '1-Bit Image Tamper', title: 'Corrupt .v5 Pack Bytes', expectedEditionKey: 'edition-a', receiptName: 'edition-a', suppliedPackKey: 'edition-a', tamperMode: 'pack-byte', dossierOverride: null, trap: true },
+    { id: 'root-tamper', kicker: '1-Char Receipt Tamper', title: 'Mutated resultRoot Hash', expectedEditionKey: 'edition-a', receiptName: 'edition-a', suppliedPackKey: 'edition-a', tamperMode: 'receipt-root', dossierOverride: null, trap: true },
+  ];
+
+  var state = { scenarioId: 'ed-a', dossierIndex: 0, tab: 'gate' };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function badgeCls(v) { return v === 'APPROVE' ? 'ok' : v === 'APPROVE_WITH_WAIVER' ? 'exc' : v === 'ABSTAIN' ? 'abstain' : 'deny'; }
+
+  function getActiveDossier(scDef) {
+    var idx = scDef.dossierOverride !== null ? scDef.dossierOverride : state.dossierIndex;
+    var d = JSON.parse(JSON.stringify(BUNDLE.dossiers[idx]));
+    var subCert = document.getElementById('sb-sub-cert').value;
+    if (subCert !== 'fixture' && d.subprocessors.length > 0) {
+      d.subprocessors[d.subprocessors.length - 1].assuranceCert = subCert;
+    }
+    if (document.getElementById('sb-sanction').checked) d.sanctionsHit = true;
+    if (document.getElementById('sb-expire-waiver').checked) d.waivers.forEach(function (w) { w.expiresAtEpoch = d.onboardingEpoch - 1; });
+    if (document.getElementById('sb-expire-soc2').checked) d.soc2Attestation.issuedAtEpoch = d.onboardingEpoch - 366 * 86400;
+    return d;
+  }
+
+  function renderChainSvg(d) {
+    var subs = d.subprocessors || [];
+    var h = Math.max(220, 120 + subs.length * 72);
+    var soc2AgeD = Math.floor((d.onboardingEpoch - d.soc2Attestation.issuedAtEpoch) / 86400);
+    var ptAgeD = Math.floor((d.onboardingEpoch - d.penTestAttestation.issuedAtEpoch) / 86400);
+    var attBad = !d.soc2Attestation.verified || soc2AgeD > 365 || !d.penTestAttestation.verified || ptAgeD > 365;
+    var kybBad = d.sanctionsHit || d.registryStanding !== 'ACTIVE' || d.uboCoveragePct < 100 || d.unresolvedAdversePep;
+    var svg = '<svg viewBox="0 0 600 ' + h + '" width="100%" height="' + h + '">';
+    svg += '<rect x="10" y="10" width="580" height="86" rx="10" fill="#0e1524" stroke="' + (kybBad ? '#f43f5e' : attBad ? '#f59e0b' : '#38bdf8') + '" stroke-width="1.8"/>';
+    svg += '<text x="24" y="32" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="700">Primary Vendor: ' + esc(d.vendorId + ' (' + d.legalName + ')') + '</text>';
+    svg += '<text x="24" y="50" fill="#94a6c2" font-family="monospace" font-size="10.5">jur=' + esc(d.jurisdiction) + ' tier=' + esc(d.dataTier) + ' UBO=' + d.uboCoveragePct + '% sanctions=' + d.sanctionsHit + ' standing=' + esc(d.registryStanding) + '</text>';
+    svg += '<text x="24" y="68" fill="' + (attBad ? '#f59e0b' : '#10b981') + '" font-family="monospace" font-size="10.5">SOC2=' + esc(d.soc2Attestation.reportType + '/' + d.soc2Attestation.opinion) + ' (' + soc2AgeD + 'd) | PenTest=' + ptAgeD + 'd (crit=' + d.penTestAttestation.openCritical + ', high=' + d.penTestAttestation.openHigh + ')</text>';
+    svg += '<text x="24" y="84" fill="#7dd3fc" font-family="monospace" font-size="10">Waivers: ' + esc(d.waivers.map(function (w) { return w.id + ' (CISO=' + w.cisoSigned + ',DPO=' + w.dpoSigned + ')'; }).join('; ') || 'none') + '</text>';
+    if (subs.length === 0) {
+      svg += '<rect x="40" y="116" width="520" height="52" rx="8" fill="#121c2f" stroke="#2d4060"/><text x="58" y="146" fill="#94a6c2" font-family="monospace" font-size="11">Zero declared downstream subprocessors</text>';
+    } else {
+      for (var i = 0; i < subs.length; i++) {
+        var sp = subs[i], y = 114 + i * 68;
+        var spWarn = sp.assuranceCert !== 'SOC2_TYPE_II' || !sp.usesDedicatedKmsKey;
+        var spBad = sp.sanctionsHit || !sp.dpaSigned || sp.depth > 2 || sp.undeclaredFourthParty;
+        var stroke = spBad ? '#f43f5e' : spWarn ? '#f59e0b' : '#10b981';
+        svg += '<line x1="36" y1="96" x2="36" y2="' + (y + 26) + '" stroke="#2d4060" stroke-width="1.5"/>';
+        svg += '<line x1="36" y1="' + (y + 26) + '" x2="54" y2="' + (y + 26) + '" stroke="#2d4060" stroke-width="1.5"/>';
+        svg += '<rect x="54" y="' + y + '" width="526" height="56" rx="8" fill="#121c2f" stroke="' + stroke + '" stroke-width="1.4"/>';
+        svg += '<text x="68" y="' + (y + 20) + '" fill="#f8fafc" font-family="monospace" font-size="11.5" font-weight="700">Subprocessor [depth=' + sp.depth + ']: ' + esc(sp.id + ' (' + (sp.legalName || sp.id) + ')') + '</text>';
+        svg += '<text x="68" y="' + (y + 39) + '" fill="#cbd5e1" font-family="monospace" font-size="10.5">jur=' + esc(sp.jurisdiction) + ' DPA=' + sp.dpaSigned + ' xfer=' + esc(sp.transferMechanism) + ' cert=' + esc(sp.assuranceCert) + ' dedKMS=' + sp.usesDedicatedKmsKey + '</text>';
+      }
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function render() {
+    var scDef = SCENARIOS.find(function (s) { return s.id === state.scenarioId; }) || SCENARIOS[0];
+    var res = E.evaluateForensicScenario(BUNDLE, scDef);
+    var dossier = getActiveDossier(scDef);
+    var evalRes = res.hostExitCode === 0 ? E.evaluateVendorDossier(dossier, res.extractedRules) : null;
+
+    document.getElementById('scenario-bar').innerHTML = SCENARIOS.map(function (s) {
+      return '<button class="scenario-btn' + (s.trap ? ' trap' : '') + (s.id === scDef.id ? ' active' : '') + '" data-sc="' + s.id + '"><div class="sc-kicker">' + esc(s.kicker) + '</div><div class="sc-title">' + esc(s.title) + '</div></button>';
+    }).join('');
+
+    var finalVerdict = res.hostExitCode !== 0 ? 'ABSTAIN' : evalRes.verdict;
+    var finalReason = res.hostExitCode !== 0 ? res.hostReason : (evalRes.reason || (evalRes.approved ? 'ONBOARDING_APPROVED' : 'POLICY_BLOCKED'));
+    var finalExit = finalVerdict === 'ABSTAIN' ? 1 : 0;
+
+    var gates = [
+      { label: '1. Live .v5 Binary & Receipt', status: res.receiptVerified ? 'PASS (ok: true)' : 'FAIL CLOSED', cls: res.receiptVerified ? 'pass' : 'fail', detail: res.v5Live.ok ? 'Superblock ' + res.v5Live.activeSuperblock + ' | ' + res.v5Live.objectCount + ' obj | stateRoot ' + res.v5Live.stateRoot.slice(0, 22) + '...' : res.v5Live.error },
+      { label: '2. Edition Pin & Canonical Query', status: (res.pinMatchesExpected && res.queryOk) ? 'MATCH' : 'REJECTED', cls: (res.pinMatchesExpected && res.queryOk) ? 'pass' : 'fail', detail: 'Expected ' + scDef.expectedEditionKey + ' | queryOk=' + res.queryOk },
+      { label: '3. Normative Rule Completeness', status: res.retrievedRuleIds.length + ' / 4 Rules', cls: res.missingRuleIds.length === 0 && res.receiptVerified ? 'pass' : 'warn', detail: res.missingRuleIds.length ? 'Missing: ' + res.missingRuleIds.join(', ') : (res.retrievedRuleIds.join(', ') || 'None') },
+      { label: '4. Fail-Closed Host Gate', status: finalVerdict + ' (exit ' + finalExit + ')', cls: finalVerdict === 'APPROVE' || finalVerdict === 'APPROVE_WITH_WAIVER' ? 'pass' : finalVerdict === 'ABSTAIN' ? 'warn' : 'fail', detail: finalReason },
+    ];
+    document.getElementById('gate-strip').innerHTML = gates.map(function (g) {
+      return '<div class="gate-card ' + g.cls + '"><div class="gate-label">' + esc(g.label) + '</div><div class="gate-status">' + esc(g.status) + '</div><div class="gate-detail">' + esc(g.detail) + '</div></div>';
+    }).join('');
+
+    document.getElementById('chain-svg').innerHTML = renderChainSvg(dossier);
+    if (res.hostExitCode !== 0) {
+      document.getElementById('verdict-box').innerHTML = '<span class="badge abstain">ABSTAIN</span> <span class="mono">' + esc(res.hostReason) + '</span><p style="margin:8px 0 0; color:var(--text-dim);">' + esc(res.hostDetail) + '</p>';
+      document.getElementById('findings-box').innerHTML = '';
+    } else {
+      document.getElementById('verdict-box').innerHTML =
+        '<span class="badge ' + badgeCls(evalRes.verdict) + '">' + esc(evalRes.verdict) + '</span>' +
+        ' <span class="mono" style="margin-left:8px;">edition=' + esc(res.extractedRules.editionId) + ' | exit=' + finalExit + '</span>' +
+        (evalRes.detail ? '<p style="margin:8px 0 0; color:#fde68a;">' + esc(evalRes.detail) + '</p>' : '') +
+        (evalRes.appliedWaiverIds.length ? '<p style="margin:8px 0 0; color:#7dd3fc;">Applied dual-signed waivers: <code class="mono">' + esc(evalRes.appliedWaiverIds.join(', ')) + '</code></p>' : '');
+      var rows = [];
+      ['sanctionsKyb', 'dataResidency', 'securityAssurance', 'subprocessorChain', 'kmsEncryption', 'waived'].forEach(function (cat) {
+        (evalRes.findings[cat] || []).forEach(function (f) { rows.push({ cat: cat, detail: f.detail }); });
+      });
+      document.getElementById('findings-box').innerHTML = rows.length === 0
+        ? '<p style="color:#6ee7b7; margin:0;">Zero blocking findings across all KYB, residency, assurance, subprocessor, and KMS checks.</p>'
+        : '<table><thead><tr><th>Category</th><th>Finding</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td class="mono">' + esc(r.cat) + '</td><td>' + esc(r.detail) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+
+    var v5 = res.v5Live;
+    document.getElementById('v5-meta').innerHTML = v5.ok ? '<div class="kv"><div class="kv-k">byteSha256</div><div class="kv-v">' + esc(res.livePackSha256) + '</div><div class="kv-k">superblock</div><div class="kv-v">Slot ' + esc(v5.activeSuperblock) + ' (gen ' + v5.generation + ')</div><div class="kv-k">commitDigest</div><div class="kv-v">' + esc(v5.commitDigest) + '</div><div class="kv-k">stateRoot</div><div class="kv-v">' + esc(v5.stateRoot) + '</div><div class="kv-k">objectRoot</div><div class="kv-v">' + esc(v5.commit.objectRoot) + ' (' + v5.objectCount + ' objects)</div><div class="kv-k">eventRoot</div><div class="kv-v">' + esc(v5.commit.eventRoot) + ' (' + v5.eventCount + ' events)</div></div>' : '<p style="color:#fda4af;">Binary V5 verification FAILED CLOSED: ' + esc(v5.error) + '</p>';
+    document.getElementById('v5-segments').innerHTML = v5.ok ? '<table><thead><tr><th>Kind</th><th>Offset</th><th>Bytes</th><th>Digest</th></tr></thead><tbody>' + v5.segments.map(function (sg) { return '<tr><td class="mono">' + esc(sg.kindName) + '</td><td class="mono">' + sg.offset + '</td><td class="mono">' + sg.length + '</td><td class="mono">' + esc(sg.digest.slice(0, 26)) + '...</td></tr>'; }).join('') + '</tbody></table>' : '';
+    document.getElementById('v5-chunks').innerHTML = res.inspectedChunks.length ? res.inspectedChunks.map(function (ch) { return '<div style="margin-bottom:10px;"><div class="mono" style="font-size:11.5px; color:var(--cyan);">' + esc(ch.parsed.ruleId) + ' (' + esc(ch.parsed.editionId) + ')</div><pre style="max-height:140px; margin-top:4px;">' + esc(ch.content) + '</pre></div>'; }).join('') : '<p style="color:var(--text-dim);">Fail-closed: zero chunks mounted.</p>';
+
+    document.getElementById('cli-verify-pre').textContent = res.receiptVerified ? JSON.stringify(res.receiptRec.verify, null, 2) : JSON.stringify({ ok: false, error: res.hostDetail }, null, 2);
+    document.getElementById('cli-cite-pre').textContent = res.receiptVerified ? JSON.stringify(res.receiptRec.cite, null, 2) : JSON.stringify({ ok: false, error: 'Cite refused: verification failed closed.' }, null, 2);
+    document.getElementById('raw-receipt-pre').textContent = res.rawReceiptText;
+
+    var ps = BUNDLE.proofSpace;
+    document.getElementById('oracle-summary').innerHTML =
+      '<div class="stat-box"><div class="stat-num">' + ps.totalStates.toLocaleString() + '</div><div class="stat-lbl">Exhaustive KYB Onboarding States</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + ps.totalEvaluations.toLocaleString() + '</div><div class="stat-lbl">Dual-Edition Solver-vs-Oracle Checks</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + ps.totalDivergentStates.toLocaleString() + '</div><div class="stat-lbl">Dual-Edition Divergent States</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + ps.discrepancies + '</div><div class="stat-lbl">Discrepancies (0 Mismatches)</div></div>';
+    document.getElementById('oracle-table').innerHTML = '<table><thead><tr><th>Suite</th><th>States</th><th>Dual Checks</th><th>Divergent</th><th>Ed A Approve</th><th>Ed B Approve+Wvr</th><th>Abstain</th></tr></thead><tbody>' +
+      ps.suites.map(function (su) {
+        return '<tr><td>' + esc(su.title) + '</td><td class="mono">' + su.states.toLocaleString() + '</td><td class="mono">' + su.evaluations.toLocaleString() + '</td><td class="mono">' + su.divergentStates.toLocaleString() + '</td><td class="mono">' + su.verdictsA.APPROVE.toLocaleString() + '</td><td class="mono">' + (su.verdictsB.APPROVE + su.verdictsB.APPROVE_WITH_WAIVER).toLocaleString() + '</td><td class="mono">' + su.verdictsA.ABSTAIN.toLocaleString() + '</td></tr>';
+      }).join('') + '</tbody></table>';
+
+    ['gate', 'v5', 'receipt', 'oracle'].forEach(function (t) { document.getElementById('tab-' + t).classList.toggle('hidden', state.tab !== t); });
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === state.tab); });
+  }
+
+  var sel = document.getElementById('dossier-select');
+  BUNDLE.dossiers.forEach(function (d, i) { var opt = document.createElement('option'); opt.value = String(i); opt.textContent = d.vendorId + ' -- ' + d.title; sel.appendChild(opt); });
+  document.getElementById('scenario-bar').addEventListener('click', function (ev) { var b = ev.target.closest('.scenario-btn'); if (!b) return; state.scenarioId = b.getAttribute('data-sc'); render(); });
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) { b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); render(); }); });
+  sel.addEventListener('change', function () { state.dossierIndex = Number(sel.value); render(); });
+  ['sb-sub-cert', 'sb-sanction', 'sb-expire-waiver', 'sb-expire-soc2'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
+  document.getElementById('sb-reset').addEventListener('click', function () {
+    document.getElementById('sb-sub-cert').value = 'fixture';
+    document.getElementById('sb-sanction').checked = false;
+    document.getElementById('sb-expire-waiver').checked = false;
+    document.getElementById('sb-expire-soc2').checked = false;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

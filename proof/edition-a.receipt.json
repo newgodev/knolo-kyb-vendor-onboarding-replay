@@ -1,0 +1,163 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+    "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_f63197d2b8624a78b99901d5",
+    "createdAt": "2026-12-26T23:46:34.138Z",
+    "imageId": "edition-a",
+    "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+    "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+    "query": "enterprise kyb vendor security subprocessor onboarding policy rule",
+    "match": "all",
+    "hitCount": 4,
+    "durationMs": 115,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 6,
+        "textQuery": {
+          "mode": "all",
+          "terms": [
+            {
+              "text": "enterprise",
+              "phrase": false
+            },
+            {
+              "text": "kyb",
+              "phrase": false
+            },
+            {
+              "text": "vendor",
+              "phrase": false
+            },
+            {
+              "text": "security",
+              "phrase": false
+            },
+            {
+              "text": "subprocessor",
+              "phrase": false
+            },
+            {
+              "text": "onboarding",
+              "phrase": false
+            },
+            {
+              "text": "policy",
+              "phrase": false
+            },
+            {
+              "text": "rule",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-1c6e79e8c717a9c3574ca5ffb4b694bd623ba0e0d902cb346becd39511fd15c8",
+      "hits": [
+        {
+          "objectId": "sha256-9fea44fa48f7ac2f66237bf1a621dd7d3efa99385759ef6577ea7c92c8d8becd",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-43cc579c56de6f301c6570abd0d678139addfb18bfe3226c87a74b40e233eeed",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-b3b039c72d8c9c2791f60d6fc72ae8df7c3a5fe9248d2f90947d111738bfe0d9",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-cb69594b4c947a1fa1e0539c4dadf8c56cff198bf8407029c4f4221b7f75d99b",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-16fdcef52abe496262c327fea0d2cb93363a14098815b25f825be540df8fb920"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-1c6e79e8c717a9c3574ca5ffb4b694bd623ba0e0d902cb346becd39511fd15c8",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-9fea44fa48f7ac2f66237bf1a621dd7d3efa99385759ef6577ea7c92c8d8becd",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-43cc579c56de6f301c6570abd0d678139addfb18bfe3226c87a74b40e233eeed",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-b3b039c72d8c9c2791f60d6fc72ae8df7c3a5fe9248d2f90947d111738bfe0d9",
+          "kind": "chunk"
+        },
+        {
+          "objectId": "sha256-cb69594b4c947a1fa1e0539c4dadf8c56cff198bf8407029c4f4221b7f75d99b",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-516dce2db1841c96cfca1565260e8f8417111998e4ba973557265b13b0e3da1b"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-9fea44fa48f7ac2f66237bf1a621dd7d3efa99385759ef6577ea7c92c8d8becd",
+        "start": 0,
+        "end": 1224
+      },
+      {
+        "objectId": "sha256-43cc579c56de6f301c6570abd0d678139addfb18bfe3226c87a74b40e233eeed",
+        "start": 0,
+        "end": 1001
+      },
+      {
+        "objectId": "sha256-b3b039c72d8c9c2791f60d6fc72ae8df7c3a5fe9248d2f90947d111738bfe0d9",
+        "start": 0,
+        "end": 984
+      },
+      {
+        "objectId": "sha256-cb69594b4c947a1fa1e0539c4dadf8c56cff198bf8407029c4f4221b7f75d99b",
+        "start": 0,
+        "end": 1105
+      }
+    ]
+  }
+}

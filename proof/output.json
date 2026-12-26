@@ -1,0 +1,178 @@
+{
+  "pins": {
+    "canonicalQuery": "enterprise kyb vendor security subprocessor onboarding policy rule",
+    "crossQuestionQuery": "ubo beneficial ownership sanctions jurisdiction screening",
+    "license": "Apache-2.0",
+    "allowPrivateUsed": false,
+    "editions": {
+      "edition-a": {
+        "editionId": "kyb-zero-waiver-2026",
+        "title": "Edition A -- Strict Regulated KYB 2026 (Zero Waivers)",
+        "pack": "proof/edition-a.v5",
+        "policy": "proof/edition-a.policy.json",
+        "exportReport": "proof/edition-a.export-report.json",
+        "license": "Apache-2.0",
+        "sha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+        "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+        "bytes": 8427,
+        "chunks": 4,
+        "findings": [],
+        "overrides": []
+      },
+      "edition-b": {
+        "editionId": "kyb-tiered-waiver-2026",
+        "title": "Edition B -- Tiered Enterprise KYB + 90-Day CISO/DPO Bridge Waiver 2026",
+        "pack": "proof/edition-b.v5",
+        "policy": "proof/edition-b.policy.json",
+        "exportReport": "proof/edition-b.export-report.json",
+        "license": "Apache-2.0",
+        "sha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+        "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a",
+        "bytes": 8506,
+        "chunks": 4,
+        "findings": [],
+        "overrides": []
+      }
+    }
+  },
+  "receipts": {
+    "edition-a": {
+      "editionKey": "edition-a",
+      "bundleFile": "proof/edition-a.receipt.json",
+      "packFile": "proof/edition-a.v5",
+      "query": "enterprise kyb vendor security subprocessor onboarding policy rule",
+      "limit": 6,
+      "retrievedRuleIds": [
+        "kyb-sanctions-ubo",
+        "security-assurance",
+        "subprocessor-residency",
+        "waivers-and-verdicts"
+      ],
+      "missingRuleIds": [],
+      "verify": {
+        "ok": true,
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "receiptId": "qr_f63197d2b8624a78b99901d5",
+        "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+        "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+        "principal": "box:reader",
+        "redactedCaller": true,
+        "integrity": "record-and-replay",
+        "decision": "allow"
+      },
+      "cite": {
+        "version": "knolo-verified-answer-v1",
+        "bundleSha256": "sha256-0ecad9ce0ac0b57350519cdf215ace92280145565676f75257e425459473de96",
+        "pack": {
+          "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+          "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37"
+        }
+      }
+    },
+    "edition-b": {
+      "editionKey": "edition-b",
+      "bundleFile": "proof/edition-b.receipt.json",
+      "packFile": "proof/edition-b.v5",
+      "query": "enterprise kyb vendor security subprocessor onboarding policy rule",
+      "limit": 6,
+      "retrievedRuleIds": [
+        "kyb-sanctions-ubo",
+        "security-assurance",
+        "subprocessor-residency",
+        "waivers-and-verdicts"
+      ],
+      "missingRuleIds": [],
+      "verify": {
+        "ok": true,
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "receiptId": "qr_cd7b87380e4b4bacbcc2d785",
+        "byteSha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+        "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a",
+        "principal": "box:reader",
+        "redactedCaller": true,
+        "integrity": "record-and-replay",
+        "decision": "allow"
+      },
+      "cite": {
+        "version": "knolo-verified-answer-v1",
+        "bundleSha256": "sha256-4674ba016ae8e81f63d89aab4275979b8e3af86f87ed1cd430318d3b7c7e5fdc",
+        "pack": {
+          "byteSha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+          "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a"
+        }
+      }
+    },
+    "edition-b-partial": {
+      "editionKey": "edition-b",
+      "bundleFile": "proof/edition-b-partial.receipt.json",
+      "packFile": "proof/edition-b.v5",
+      "query": "enterprise kyb vendor security subprocessor onboarding policy rule",
+      "limit": 2,
+      "retrievedRuleIds": [
+        "kyb-sanctions-ubo",
+        "subprocessor-residency"
+      ],
+      "missingRuleIds": [
+        "security-assurance",
+        "waivers-and-verdicts"
+      ],
+      "verify": {
+        "ok": true,
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "receiptId": "qr_afe05861f6c84dc18db233ff",
+        "byteSha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+        "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a",
+        "principal": "box:reader",
+        "redactedCaller": true,
+        "integrity": "record-and-replay",
+        "decision": "allow"
+      },
+      "cite": {
+        "version": "knolo-verified-answer-v1",
+        "bundleSha256": "sha256-2b3ed63671110d118a4b0f2ae56124a3fc98a65e62a04b971299e9c72bb0e94f",
+        "pack": {
+          "byteSha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+          "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a"
+        }
+      }
+    },
+    "edition-a-kyb-only": {
+      "editionKey": "edition-a",
+      "bundleFile": "proof/edition-a-kyb-only.receipt.json",
+      "packFile": "proof/edition-a.v5",
+      "query": "ubo beneficial ownership sanctions jurisdiction screening",
+      "limit": 2,
+      "retrievedRuleIds": [
+        "kyb-sanctions-ubo"
+      ],
+      "missingRuleIds": [
+        "security-assurance",
+        "subprocessor-residency",
+        "waivers-and-verdicts"
+      ],
+      "verify": {
+        "ok": true,
+        "version": "knolo-receipt-bundle-v1",
+        "type": "openclaw-knolo-query-v1",
+        "receiptId": "qr_08deb3e325d34a4ba44b3d7e",
+        "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+        "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+        "principal": "box:reader",
+        "redactedCaller": true,
+        "integrity": "record-and-replay",
+        "decision": "allow"
+      },
+      "cite": {
+        "version": "knolo-verified-answer-v1",
+        "bundleSha256": "sha256-fd2a79490c10b7cc72655de9c7fd38df02fd47e5bdd98371851eb1fee75beb77",
+        "pack": {
+          "byteSha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+          "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37"
+        }
+      }
+    }
+  }
+}

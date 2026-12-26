@@ -1,0 +1,50 @@
+{
+  "vendorId": "VND-2026-0703",
+  "legalName": "Pacifica Payroll Processors Pte",
+  "lei": "549300PACIFICAPAY0071",
+  "title": "Unsigned Subprocessor DPA & Unverified Cross-Border Transfer Blocked",
+  "description": "Primary vendor passes KYB and security checks, yet subprocessor sub-offshore-batch lacks a signed DPA and transfers PII using UNVERIFIED_TRANSFER outside ALLOWED_TRANSFER_MECHANISMS. Both editions return DENY_DATA_RESIDENCY.",
+  "dataTier": "CONFIDENTIAL_PII",
+  "onboardingEpoch": 1796083200,
+  "jurisdiction": "SG",
+  "registryStanding": "ACTIVE",
+  "sanctionsHit": false,
+  "uboCoveragePct": 100,
+  "unresolvedAdversePep": false,
+  "encryptionAtRest": true,
+  "tlsInTransit": true,
+  "usesDedicatedKmsKey": true,
+  "soc2Attestation": {
+    "verified": true,
+    "reportType": "SOC2_TYPE_II",
+    "opinion": "UNQUALIFIED",
+    "issuedAtEpoch": 1789171200,
+    "auditor": "APAC Trust Assurance"
+  },
+  "penTestAttestation": {
+    "verified": true,
+    "issuedAtEpoch": 1791763200,
+    "openCritical": 0,
+    "openHigh": 0,
+    "assessor": "Meridian AppSec Pte"
+  },
+  "subprocessors": [
+    {
+      "id": "sub-offshore-batch",
+      "legalName": "Offshore Batch Compute LLC",
+      "jurisdiction": "US",
+      "depth": 1,
+      "dpaSigned": false,
+      "transferMechanism": "UNVERIFIED_TRANSFER",
+      "assuranceCert": "SOC2_TYPE_II",
+      "sanctionsHit": false,
+      "openCritical": 0,
+      "openHigh": 0,
+      "encryptionAtRest": true,
+      "tlsInTransit": true,
+      "usesDedicatedKmsKey": true,
+      "undeclaredFourthParty": false
+    }
+  ],
+  "waivers": []
+}

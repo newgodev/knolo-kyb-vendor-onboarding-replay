@@ -1,0 +1,36 @@
+{
+  "canonicalQuery": "enterprise kyb vendor security subprocessor onboarding policy rule",
+  "crossQuestionQuery": "ubo beneficial ownership sanctions jurisdiction screening",
+  "license": "Apache-2.0",
+  "allowPrivateUsed": false,
+  "editions": {
+    "edition-a": {
+      "editionId": "kyb-zero-waiver-2026",
+      "title": "Edition A -- Strict Regulated KYB 2026 (Zero Waivers)",
+      "pack": "proof/edition-a.v5",
+      "policy": "proof/edition-a.policy.json",
+      "exportReport": "proof/edition-a.export-report.json",
+      "license": "Apache-2.0",
+      "sha256": "2fba49e1af0e3ef186df7c26877e79aa2594ab1080ab50ea11d8826515fad0cb",
+      "stateRoot": "sha256-820b5a0f48f438fb3b38939009a1ef38e0b85dea393f709752ff9cafa3cd3e37",
+      "bytes": 8427,
+      "chunks": 4,
+      "findings": [],
+      "overrides": []
+    },
+    "edition-b": {
+      "editionId": "kyb-tiered-waiver-2026",
+      "title": "Edition B -- Tiered Enterprise KYB + 90-Day CISO/DPO Bridge Waiver 2026",
+      "pack": "proof/edition-b.v5",
+      "policy": "proof/edition-b.policy.json",
+      "exportReport": "proof/edition-b.export-report.json",
+      "license": "Apache-2.0",
+      "sha256": "106fcad8e2cdd77d48147d36d472bbbe788b383bfd6c7db47cd6bb62753e6c2e",
+      "stateRoot": "sha256-b4e7753e33bd03ead0c046e803926f284e5ee77ec1481501cf24483ce566f69a",
+      "bytes": 8506,
+      "chunks": 4,
+      "findings": [],
+      "overrides": []
+    }
+  }
+}
